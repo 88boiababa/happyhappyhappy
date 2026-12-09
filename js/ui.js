@@ -103,7 +103,10 @@ function ribbon(text, notch = false) {
 }
 function btn(text, act, { gold = false, enabled = true, extra = "" } = {}) {
   const fill = gold ? "#ffc21a" : "#fffffd";
-  return `<button class="box${enabled ? "" : " off"}" style="--fill:${fill}" data-act="${act}" ${enabled ? "" : "disabled"} ${extra}><span class="face"><span class="btn-label">${esc(text)}</span></span></button>`;
+  let style = `--fill:${fill}`;
+  const m = extra.match(/style="([^"]*)"/);
+  if (m) { style += `;${m[1]}`; extra = extra.replace(m[0], ""); }
+  return `<button class="box${enabled ? "" : " off"}" style="${style}" data-act="${act}" ${enabled ? "" : "disabled"} ${extra}><span class="face"><span class="btn-label">${esc(text)}</span></span></button>`;
 }
 
 function show(screen, how = "push") {
@@ -151,9 +154,17 @@ function resetSpinner() {
   clearTimeout(spin.toastTimer);
 }
 
+// 動物賽跑相關畫面（選角、比賽、結果、賽跑設定）在直向手機上整個轉 90 度顯示。
+function isRaceScreen() {
+  const sc = S.screen;
+  return sc === "setup" || sc === "race" || sc === "results" || (sc === "settings" && S.settingsMode === "race");
+}
+
 function paint() {
   cancelAnimationFrame(rafId);
   rafId = 0;
+  document.body.classList.toggle("rot", isRaceScreen());
+  document.body.dataset.screen = S.screen;
   root.innerHTML = views[S.screen] ? views[S.screen]() : views.home();
   afterPaint();
 }
@@ -272,7 +283,7 @@ const views = {
         ${iconBtn("back", "返回", svg.back)}
         ${globalOnly ? ribbon("設定") : `<div class="header-title">設定</div>`}
       </header>
-      <div class="screen-body" style="display:flex;align-items:center">
+      <div class="screen-body settings-body">
         <div class="box panel" style="--fill:#fffffd"><div class="face">
           <div class="setting-row">
             <div class="label">顯示懲罰</div>
@@ -330,7 +341,7 @@ const views = {
         <div class="header-title" style="font-weight:600;color:rgba(24,24,27,.78);font-size:14px">${esc(head)}</div>
         ${iconBtn("settings-race", "設定", svg.gear)}
       </header>
-      <div class="screen-body"><div class="results">${cardsHtml}</div></div>
+      <div class="screen-body scroll-y"><div class="results">${cardsHtml}</div></div>
       <footer class="screen-footer"><div class="btn-row">
         ${btn("再跑一次", "rerun", { gold: true })}
         ${btn("重新選擇", "reselect")}
@@ -415,7 +426,7 @@ const views = {
           ${ribbon("轉盤")}
           <div class="spacer"></div>
           ${btn("✎ 編輯", "spin-edit", { enabled: !spin.spinning })}
-          <button class="box spin-go${spin.spinning ? " off" : ""}" data-act="spin-go" ${spin.spinning ? "disabled" : ""}><span class="face">${esc(spinLabel)}</span></button>
+          <button class="box spin-go${spin.spinning ? " off" : ""}" data-act="spin-go" ${spin.spinning ? "disabled" : ""}><span class="face">${spinLabel.split("\n").map(esc).join('<br class="lb">')}</span></button>
         </div>
         <div class="wheel-hold"><canvas data-canvas="spinner"></canvas></div>
         <div class="box legend" style="--fill:#fffffd"><div class="face">
@@ -477,7 +488,7 @@ function spinnerEditor() {
         </label>
         ${btn(ed.editIndex >= 0 ? "儲存" : "＋新增", "spin-submit", { gold: true })}
       </div>
-      <div class="msg ${ed.message ? (ed.error ? "err" : "ok") : ""}">${esc(ed.message || `最多 ${SPINNER_LABEL_MAX} 個字・${SPINNER_SEGMENTS_MIN}～${SPINNER_SEGMENTS_MAX} 項・點右邊項目可修改或刪除`)}</div>
+      <div class="msg ${ed.message ? (ed.error ? "err" : "ok") : ""}">${esc(ed.message || `最多 ${SPINNER_LABEL_MAX} 個字・${SPINNER_SEGMENTS_MIN}～${SPINNER_SEGMENTS_MAX} 項・點項目可修改或刪除`)}</div>
       ${ed.editIndex >= 0 ? `<div class="btn-row">${btn("不改了", "spin-stop")}${btn("刪除這項", "spin-del", { enabled: ed.list.length > SPINNER_SEGMENTS_MIN, extra: 'style="--fill:#fffffd;color:#d7380f"' })}</div>` : ""}
       <div class="editor-actions hide-kb">
         ${btn("還原預設", "spin-reset")}
@@ -485,7 +496,7 @@ function spinnerEditor() {
         ${btn("完成", "spin-done", { gold: true })}
       </div>
     </div>
-    <div class="list-grid" style="align-content:start;overflow:auto">${list}</div>
+    <div class="list-grid spin-list" style="align-content:start;overflow:auto">${list}</div>
   </div></div></div></div></div>`;
 }
 
@@ -521,7 +532,7 @@ function cardEditor() {
   const dialog = cards.confirm ? `<div class="dialog-layer"><div class="box dialog"><div class="face">
       ${ribbon("重設卡片？")}
       <p>刪掉的內建卡片會全部回來，所有卡片重新打勾。\n你自己新增的自訂卡片會保留。</p>
-      <div class="btn-row">${btn("取消", "card-reset-no")}${btn("重設", "card-reset-yes", { gold: false, extra: 'style="--fill:#d7380f"' })}</div>
+      <div class="btn-row">${btn("取消", "card-reset-no")}${btn("重設", "card-reset-yes", { gold: false, extra: 'style="--fill:#d7380f;color:#fff"' })}</div>
     </div></div></div>` : "";
   const editing = ed.editIndex >= 0;
   return `<div class="screen"><div class="sheet-layer"><div class="box sheet"><div class="face"><div class="editor">
@@ -680,7 +691,7 @@ function drawWheelFrame() {
   const canvas = root.querySelector('[data-canvas="spinner"]');
   if (!canvas) return;
   const { ctx, w } = resizeCanvas(canvas);
-  const size = Math.min(w, canvas.getBoundingClientRect().height || w);
+  const size = Math.min(w, canvas.clientHeight || w);
   ctx.clearRect(0, 0, w, size);
   const items = sanitizeSpinnerSegments(S.spinnerSegments);
   drawSpinnerWheel(ctx, size, spin.rotation, items.length, spin.spinning ? null : spin.winnerIndex, spin.spinning, spin.glow, fontFamily());
@@ -1207,8 +1218,24 @@ export function startApp(mount) {
     }
   });
   if (window.visualViewport) {
-    const syncKb = () => document.body.classList.toggle("kb", window.visualViewport.height < 280);
-    window.visualViewport.addEventListener("resize", syncKb);
+    const vv = window.visualViewport;
+    let baseH = vv.height;
+    let baseW = vv.width;
+    const syncKb = () => {
+      // 寬度改變（轉向）時重設基準高度；高度明顯變小就當作鍵盤彈出
+      if (Math.abs(vv.width - baseW) > 40) { baseW = vv.width; baseH = vv.height; }
+      if (vv.height > baseH) baseH = vv.height;
+      const typing = document.activeElement && document.activeElement.tagName === "INPUT" && document.activeElement.type !== "range";
+      const kb = vv.height < 280 || (typing && vv.height < baseH * 0.85);
+      document.body.classList.toggle("kb", kb);
+      // 直向編輯時把 App 高度縮到鍵盤以上的可見區，輸入框和按鈕不會被蓋住
+      document.documentElement.style.setProperty("--app-h", kb ? `${Math.round(vv.height)}px` : "");
+      if (kb) window.scrollTo(0, 0);
+    };
+    vv.addEventListener("resize", syncKb);
+    vv.addEventListener("scroll", () => { if (document.body.classList.contains("kb")) window.scrollTo(0, 0); });
+    document.addEventListener("focusin", syncKb);
+    document.addEventListener("focusout", () => setTimeout(syncKb, 50));
   }
   root.addEventListener("click", onClick);
   root.addEventListener("input", onInput);

@@ -1,4 +1,4 @@
-const CACHE = "animalrace-v45";
+const CACHE = "animalrace-v47";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

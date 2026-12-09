@@ -24,8 +24,8 @@
   font-weight: 700;
 }
 
-@media (min-height: 430px) {
-  :root {
+@container app (min-height: 430px) {
+  .screen {
     --gap: 16px;
     --header: 44px;
     --btn: 48px;
@@ -49,35 +49,15 @@ button:disabled { cursor: default; }
 img { display: block; max-width: 100%; }
 
 #app {
-  height: 100%;
+  height: var(--app-h, 100%);
+  container: app / size;
+  overflow: hidden;
   background: var(--cream);
   padding:
     env(safe-area-inset-top)
     env(safe-area-inset-right)
     env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-}
-
-#rotate-hint {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: var(--cream);
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  text-align: center;
-}
-#rotate-hint p {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-}
-@media (orientation: portrait) {
-  #rotate-hint { display: flex; }
-  #app { visibility: hidden; }
 }
 
 .hidden { display: none !important; }
@@ -126,7 +106,7 @@ img { display: block; max-width: 100%; }
   letter-spacing: 0.01em;
   line-height: 1;
 }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .header.home { height: 52px; }
   .app-title { font-size: 36px; }
   .header-title { font-size: 18px; }
@@ -171,7 +151,7 @@ img { display: block; max-width: 100%; }
 .box.off::before { opacity: 0.35; }
 .box.dim { opacity: 0.45; }
 .icon-btn { width: 36px; height: 36px; flex: none; --ledge: 2px; }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .icon-btn { width: 42px; height: 42px; --ledge: 3px; }
 }
 .icon-btn .face svg { width: 52%; height: 52%; }
@@ -195,7 +175,7 @@ img { display: block; max-width: 100%; }
   padding: 0 18px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%, 11px 50%);
 }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .ribbon { height: 32px; font-size: 18px; }
 }
 
@@ -208,7 +188,7 @@ img { display: block; max-width: 100%; }
   padding: 0 8px;
   white-space: nowrap;
 }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .btn-label { font-size: 17px; }
 }
 
@@ -246,7 +226,7 @@ img { display: block; max-width: 100%; }
   font-size: 12px;
   padding-bottom: 2px;
 }
-@media (min-height: 430px) { .spin-caption { font-size: 14px; } }
+@container app (min-height: 430px) { .spin-caption { font-size: 14px; } }
 .black-foot {
   height: 24px;
   background: var(--ink);
@@ -257,7 +237,7 @@ img { display: block; max-width: 100%; }
   font-weight: 900;
   font-size: 12px;
 }
-@media (min-height: 430px) { .black-foot { height: 30px; font-size: 14px; } }
+@container app (min-height: 430px) { .black-foot { height: 30px; font-size: 14px; } }
 .cream-foot {
   height: 30px;
   --fill: #fff8ec;
@@ -271,7 +251,7 @@ img { display: block; max-width: 100%; }
   flex-direction: row;
 }
 .cream-foot img { width: 18px; height: 18px; object-fit: contain; }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .cream-foot { height: 38px; }
   .cream-foot .face { font-size: 15px; }
   .cream-foot img { width: 22px; height: 22px; }
@@ -446,7 +426,7 @@ input[type="range"]::-moz-range-thumb {
 .range-row .face { padding: 0 10px; font-weight: 900; font-size: 13px; border-width: 1.5px; }
 .bomb-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .bomb-wrap { position: relative; width: 64px; height: 64px; }
-@media (min-height: 430px) { .bomb-wrap { width: 84px; height: 84px; } }
+@container app (min-height: 430px) { .bomb-wrap { width: 84px; height: 84px; } }
 .bomb-wrap img { width: 100%; height: 100%; object-fit: contain; }
 .bomb-code {
   position: absolute;
@@ -564,8 +544,8 @@ input[type="range"]::-moz-range-thumb {
 
 .card-col { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .playing-card {
-  width: min(60vw, 420px);
-  height: min(46vh, 300px);
+  width: min(60cqw, 420px);
+  height: min(46cqh, 300px);
   perspective: 900px;
   cursor: pointer;
 }
@@ -621,10 +601,10 @@ input[type="range"]::-moz-range-thumb {
 
 .sheet-layer { background: rgba(0,0,0,0.6); align-items: stretch; padding: 6px 10px; }
 .sheet { width: 100%; height: 100%; --fill: var(--cream); }
-.sheet .face { align-items: stretch; justify-content: stretch; padding: 8px 12px; }
+.sheet > .face { align-items: stretch; justify-content: stretch; padding: 8px 12px; }
 .editor {
   display: grid;
-  grid-template-columns: 0.44fr 0.56fr;
+  grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
   gap: 14px;
   width: 100%;
   height: 100%;
@@ -636,7 +616,8 @@ input[type="range"]::-moz-range-thumb {
 .editor-head .count { font-weight: 700; font-size: 13px; }
 .input-row { display: flex; gap: 8px; align-items: center; }
 .field {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   height: 52px;
   background: #fff;
   border: 2px solid var(--ink);
@@ -649,7 +630,7 @@ input[type="range"]::-moz-range-thumb {
 .field.over { border-color: var(--error); }
 .field input {
   flex: 1; border: 0; outline: 0; background: transparent;
-  font-weight: 700; font-size: 17px; min-width: 0; color: var(--ink);
+  font-weight: 700; font-size: 17px; min-width: 0; width: 0; color: var(--ink);
 }
 .field .len { font-size: 12px; font-weight: 700; color: rgba(24,24,27,0.5); }
 .field.over .len { color: var(--error); }
@@ -660,7 +641,7 @@ input[type="range"]::-moz-range-thumb {
 .editor-actions .box { height: 48px; }
 .list-box { height: 100%; --fill: #fff; --ledge: 3px; }
 .list-box .face { display: block; overflow: auto; padding: 6px; text-align: left; }
-.list-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.list-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
 .erow {
   min-height: 48px;
   background: #fff;
@@ -735,6 +716,126 @@ body.kb .hide-kb { display: none; }
 .beer-badge { width: 40px; height: 40px; --ledge: 3px; flex: none; }
 .beer-badge .face { padding: 4px; }
 .beer-badge img { width: 100%; height: 100%; object-fit: contain; }
-@media (min-height: 430px) {
+@container app (min-height: 430px) {
   .beer-badge { width: 46px; height: 46px; }
 }
+
+/* ===== 溢位修正（橫向、直向共用） ===== */
+.screen-body.scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.settings-body {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* margin:auto 置中；內容比可視區高時改成從頂端開始並可捲動，不會被切掉 */
+.settings-body > .panel { margin: auto 0; flex: none; }
+.input-row > .box { width: auto; flex: none; height: 52px; }
+.input-row > .box .btn-label { padding: 0 12px; }
+.erow > svg { width: 18px; height: 18px; flex: none; }
+.erow .who { flex: none; }
+.mini i svg { width: 20px; height: 20px; }
+.editor { grid-template-rows: minmax(0, 1fr); }
+.editor-side { overflow: hidden; }
+.editor > .list-grid { min-height: 0; }
+.list-box { min-height: 0; }
+.editor-side .btn-row .box { height: 44px; }
+
+/* ===== 動物賽跑：直向手機上整個介面轉 90 度，呈現橫向構圖 ===== */
+@media (orientation: portrait) {
+  body.rot #app {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100dvh;
+    height: 100vw;
+    transform-origin: 0 0;
+    transform: translateX(100vw) rotate(90deg);
+    /* 轉 90 度後，元素的上／右／下／左對應螢幕的右／下／左／上 */
+    padding:
+      env(safe-area-inset-right)
+      env(safe-area-inset-bottom)
+      env(safe-area-inset-left)
+      env(safe-area-inset-top);
+  }
+}
+
+/* ===== 直向版面：主畫面、轉盤、終極密碼、抽卡、全域設定 ===== */
+@media (orientation: portrait) {
+  body:not(.rot) .screen { --pad-x: 16px; }
+
+  /* 主畫面：由上而下排列 */
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  }
+  .home-right { grid-template-rows: minmax(0, 0.5fr) minmax(0, 0.5fr); }
+
+  /* 轉盤 */
+  .spin-layout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "back title edit"
+      "wheel wheel wheel"
+      "legend legend legend"
+      "go go go";
+    gap: 10px;
+    align-items: center;
+  }
+  .rail { display: contents; }
+  .rail > div:not(.box), .rail .spacer { display: none; }
+  .rail .box { margin-top: 0; }
+  .rail > .icon-btn { grid-area: back; }
+  .rail > .ribbon { grid-area: title; justify-self: start; }
+  .rail > [data-act="spin-edit"] { grid-area: edit; width: auto; height: 42px; }
+  .rail > .spin-go { grid-area: go; height: 64px; }
+  .spin-go .lb { display: none; }
+  .spin-go .face { font-size: 22px; }
+  .wheel-hold { grid-area: wheel; align-self: stretch; container-type: size; }
+  .wheel-hold canvas { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); max-height: none; }
+  .legend { grid-area: legend; height: auto; max-height: 30cqh; align-self: stretch; }
+  .legend .face { max-height: 30cqh; }
+  .legend-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; align-content: start; }
+  .legend-row { min-height: 26px; font-size: 14px; }
+
+  /* 終極密碼：上面資訊，下面數字鍵 */
+  .pass-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
+  }
+  .pass-panel { height: auto; }
+  .pass-panel .face { padding: 12px; gap: 10px; }
+  .range-row .box { height: 34px; }
+  .range-row .face { font-size: 15px; padding: 0 14px; }
+  .guess-row { width: 100%; }
+  .keypad { gap: 8px; }
+  .keypad .row { gap: 8px; }
+  .key .face { font-size: 26px; }
+
+  /* 抽卡 */
+  .playing-card { width: min(88cqw, 440px); height: min(58cqh, 520px); }
+  .card-front p { font-size: 22px; }
+  .card-actions { width: 100%; }
+
+  /* 編輯轉盤、卡片設定：單欄，上面輸入，中間清單捲動，最下面完成 */
+  .sheet-layer { padding: 6px; }
+  .sheet > .face { padding: 10px; }
+  .editor { display: flex; flex-direction: column; gap: 8px; }
+  .editor-side { display: contents; }
+  .editor-head { flex: none; }
+  .editor > .list-grid, .editor > .list-box { order: 1; flex: 1 1 0; min-height: 80px; height: auto; }
+  .editor-actions { order: 2; margin-top: 0; flex: none; }
+  .editor .msg { margin: 0; }
+  .editor .btn-row, .cat-grid, .input-row { flex: none; }
+  .cat-chip { height: 44px; }
+  body.kb .editor > .list-grid, body.kb .editor > .list-box { min-height: 0; }
+}
+
+/* 轉盤項目最多 8 個字：窄欄時換行，不用省略號裁字 */
+.erow .txt { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.2; }
+
+/* 編輯轉盤：項目清單改成一欄，每項獨占一列（直向、橫向都一樣）。卡片設定不用這個 class。 */
+.list-grid.spin-list { grid-template-columns: minmax(0, 1fr); }

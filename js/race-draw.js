@@ -692,7 +692,9 @@ export function drawSpinnerWheel(ctx, size, rotation, count, winnerIndex, spinni
 }
 
 export function resizeCanvas(canvas) {
-  const rect = canvas.getBoundingClientRect();
+  // 用版面尺寸（clientWidth/Height）而不是 getBoundingClientRect：
+  // 直向手機上賽跑畫面整個轉 90 度，bounding rect 會把寬高對調。
+  const rect = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.max(1, Math.round(rect.width * dpr));
   const h = Math.max(1, Math.round(rect.height * dpr));
